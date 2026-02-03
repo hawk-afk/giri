@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Are you still mad? 💖</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script src="https://unpkg.com/gsap@3/dist/gsap.min.js"></script>
+
+
+  <style>
+    body {
+      margin: 0;
+      height: 100vh;
+      background: linear-gradient(135deg, #f8cdda, #e6d4ff);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      font-family: "Poppins", cursive;
+    }
+
+    .container {
+      text-align: center;
+    }
+
+    h1 {
+      color: #d63384;
+      margin-bottom: 30px;
+    }
+
+    .buttons {
+      position: relative;
+      height: 200px;
+      width: 300px;
+      margin: auto;
+    }
+
+    button {
+      padding: 14px 28px;
+      font-size: 1.2rem;
+      border: none;
+      border-radius: 999px;
+      cursor: pointer;
+      position: absolute;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    #yesBtn {
+      background: #d63384;
+      color: white;
+      left: 0;
+      box-shadow: 0 8px 20px rgba(214, 51, 132, 0.4);
+    }
+    #yesBtn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 24px rgba(214, 51, 132, 0.5);
+    }
+
+    #noBtn {
+      background: #e6d4ff;
+      color: #6f42c1;
+      right: 0;
+      z-index: 5;
+    }
+
+    #jeff {
+      position: absolute;
+      width: 120px;
+      pointer-events: none;
+      animation: bounce 1s infinite;
+      z-index: 10;
+    }
+
+    .celebration {
+      display: none;
+      text-align: center;
+    }
+
+    @keyframes bounce {
+      0%,100% { transform: translateY(0); }
+      50% { transform: translateY(-12px); }
+    }
+
+    .heart {
+      position: fixed;
+      top: -20px;
+      font-size: 24px;
+      animation: fall 4s linear forwards;
+      color: #d63384;
+    }
+
+    @keyframes fall {
+      to {
+        transform: translateY(110vh);
+        opacity: 0;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="container" id="main">
+    <h1>Are you still mad?🥹 </h1>
+
+    <div class="buttons">
+      <button id="yesBtn">YES🫣</button>
+      <button id="noBtn">NO 💔</button>
+      <img id="jeff" src="jeff.png" alt="Jeff the Landshark">
+    </div>
+  </div>
+
+  <div class="celebration" id="celebration">
+    <h2>YAYYYY 💕💖</h2>
+    <p>Best decision ever<br>Nom Nom Nom</p>
+    <img src="jeff.png" style="width:160px; animation:bounce 1s infinite;">
+  </div>
+
+  <audio id="yaySound" src="yay.mp3"></audio>
+
+  <script>
+  const noBtn = document.getElementById("noBtn");
+  const yesBtn = document.getElementById("yesBtn");
+  const jeff = document.getElementById("jeff");
+  const container = document.querySelector(".buttons");
+  const main = document.getElementById("main");
+  const celebration = document.getElementById("celebration");
+  const yaySound = document.getElementById("yaySound");
+
+  const noTexts = [
+    "Are you sure? 😢",
+    "Really really sure? 💔",
+    "I’ll be sad… 🥹",
+    "Okay this hurts 😭"
+  ];
+
+  let offsetX = 0;
+  let offsetY = 0;
+  let dodgeCount = 0;
+  let isDodging = false;
+  let isChasing = false;
+
+  gsap.set(noBtn, { x: 0, y: 0 });
+  gsap.set(jeff, { x: 0, y: 0, scale: 0, display: 'none' });
+
+  function dodge(mouseX, mouseY) {
+    if (isDodging || dodgeCount >= 4) return;
+    isDodging = true;
+
+    // 🔤 Text progression (ONLY once per dodge)
+    if (dodgeCount < noTexts.length) {
+      noBtn.textContent = noTexts[dodgeCount];
+    }
+    dodgeCount++;
+
+    const btnRect = noBtn.getBoundingClientRect();
+    const containerRect = container.getBoundingClientRect();
+
+    const btnCenterX = btnRect.left + btnRect.width / 2;
+    const btnCenterY = btnRect.top + btnRect.height / 2;
+
+    let dx = btnCenterX - mouseX;
+    let dy = btnCenterY - mouseY;
+
+    const len = Math.hypot(dx, dy) || 1;
+    dx /= len;
+    dy /= len;
+
+    // 🔥 MUCH STRONGER ESCAPE
+    const escapeDistance = 200 + dodgeCount * 50;
+
+    offsetX += dx * escapeDistance;
+    offsetY += dy * escapeDistance;
+
+    const maxX = (containerRect.width - btnRect.width) / 2;
+    const maxY = (containerRect.height - btnRect.height) / 2;
+
+    offsetX = Math.max(-maxX, Math.min(maxX, offsetX));
+    offsetY = Math.max(-maxY, Math.min(maxY, offsetY));
+
+    const jeffX = offsetX - dx * 60;
+    const jeffY = offsetY - dy * 40;
+
+    if (jeff.style.display === 'none') {
+        jeff.style.display = 'block';
+    }
+
+    // 🎞️ Smooth GSAP timeline
+    const tl = gsap.timeline();
+
+    tl.to(noBtn, {
+      x: offsetX,
+      y: offsetY,
+      duration: 0.5, // Super fast button escape
+      ease: "power2.out"
+    });
+
+    // 🦈 Jeff's animation is now part of the timeline
+    tl.to(jeff, {
+        x: jeffX,
+        y: jeffY,
+        scale: 1,
+        duration: 1.0, // Slow, lagging Jeff
+        ease: "power2.out"
+    }, 0); 
+
+
+    // Cooldown — prevents spam & fast text
+    setTimeout(() => {
+      isDodging = false;
+    }, 500); 
+  }
+
+  // 🖱️ Desktop: trigger on hover to start chase
+  noBtn.addEventListener("mouseenter", () => {
+    if (dodgeCount >= 4) return;
+    isChasing = true;
+  });
+
+  // Stop chasing when mouse leaves the container
+  container.addEventListener("mouseleave", () => {
+    isChasing = false;
+  });
+
+  // Main chase logic on mousemove inside the container
+  container.addEventListener("mousemove", (e) => {
+    if (!isChasing) return;
+
+    const rect = noBtn.getBoundingClientRect();
+    const distance = Math.hypot(
+      rect.left + rect.width / 2 - e.clientX,
+      rect.top + rect.height / 2 - e.clientY
+    );
+
+    if (distance < 150) { // Trigger distance
+      dodge(e.clientX, e.clientY);
+    }
+  });
+
+  // 📱 Mobile
+  noBtn.addEventListener("touchstart", (e) => {
+    const t = e.touches[0];
+    dodge(t.clientX, t.clientY);
+  });
+
+  noBtn.addEventListener("click", () => {
+    noBtn.textContent = "please press yes🥺";
+    jeff.src = "jeff_sad.png";
+    jeff.style.animation = "none";
+    gsap.killTweensOf(jeff);
+    gsap.killTweensOf(noBtn);
+
+    // Since we'll be animating left/top, remove the 'right' constraint and any transforms
+    gsap.set(noBtn, { x: 0, y: 0, right: 'auto', left: noBtn.offsetLeft, top: noBtn.offsetTop });
+
+    const jeff_x = yesBtn.offsetLeft + (yesBtn.offsetWidth / 2) - (jeff.offsetWidth / 2);
+    const jeff_y = yesBtn.offsetTop + yesBtn.offsetHeight + 50;
+
+    gsap.to(jeff, {
+        x: jeff_x,
+        y: jeff_y,
+        scale: 2,
+        duration: 0.5,
+        ease: "power2.out",
+        onComplete: () => {
+            // Position of jeff is its original position + transform
+            const jeff_visual_left = jeff.offsetLeft + gsap.getProperty(jeff, "x");
+            const jeff_visual_top = jeff.offsetTop + gsap.getProperty(jeff, "y");
+            
+            // Now calculate noBtn's target based on jeff's final state
+            const noBtn_target_left = jeff_visual_left + (jeff.offsetWidth / 2) - (noBtn.offsetWidth / 2) + 20;
+            const noBtn_target_top = jeff_visual_top + jeff.offsetHeight + 50;
+
+            gsap.to(noBtn, {
+                left: noBtn_target_left,
+                top: noBtn_target_top,
+                duration: 0.5,
+                ease: "power2.out"
+            });
+        }
+    });
+  });
+
+  // ❤️ YES button
+  yesBtn.addEventListener("click", () => {
+    main.style.display = "none";
+    celebration.style.display = "block";
+    yaySound.play();
+    createHearts();
+  });
+
+  function createHearts() {
+    setInterval(createHeart, 200);
+  }
+
+  function createHeart() {
+    const heart = document.createElement("div");
+    heart.classList.add("heart");
+    heart.style.left = Math.random() * 100 + "vw";
+    heart.style.animationDuration = Math.random() * 2 + 3 + "s";
+    heart.innerText = "💖";
+    document.body.appendChild(heart);
+
+    setTimeout(() => {
+      heart.remove();
+    }, 5000);
+  }
+  </script>
+
+</body>
+</html>
